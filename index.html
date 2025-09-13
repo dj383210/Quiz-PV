@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questionnaire Paramètres Vitaux ARM</title>
+    <meta name="description" content="Quiz interactif sur les paramètres vitaux pour formation ARM">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+
+        .progress-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #ecf0f1;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .quiz-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            flex-grow: 1;
+            margin-bottom: 20px;
+        }
+
+        .question {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.2);
+        }
+
+        .option.selected {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            font-weight: 600;
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            text-align: center;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .feedback.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .score {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .score-details {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .results-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .results-table .correct {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .results-table .incorrect {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .timer {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .timer.warning {
+            background: #f8d7da;
+            color: #721c24;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .quiz-container {
+                padding: 20px;
+            }
+
+            .question {
+                font-size: 1.1rem;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .results-table {
+                font-size: 0.9rem;
+            }
+
+            .results-table th,
+            .results-table td {
+                padding: 8px;
+            }
+        }
+
+        .svg-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <svg class="svg-icon" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="#e74c3c" stroke-width="3"/>
+                <path d="M30 50 Q50 30 70 50 Q50 70 30 50" fill="#e74c3c"/>
+                <circle cx="50" cy="50" r="3" fill="white"/>
+            </svg>
+            <h1>Questionnaire Paramètres Vitaux</h1>
+            <p>Formation ARM - Testez vos connaissances</p>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">Question 1 / 60 (2%)</div>
+        </div>
+
+        <div class="timer" id="timer">
+            Temps restant: <span id="timeLeft">30</span>s
+        </div>
+
+        <div class="quiz-container" id="quizContainer">
+            <div id="questionContainer">
+                <div class="question" id="question"></div>
+                <div class="options" id="options"></div>
+                <div class="controls">
+                    <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()">← Précédent</button>
+                    <button class="btn btn-primary" id="validateBtn" onclick="validateAnswer()" disabled>Valider</button>
+                    <button class="btn btn-secondary" id="nextBtn" onclick="nextQuestion()" style="display: none;">Suivant →</button>
+                </div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+
+            <div class="results" id="results">
+                <h2>🎉 Quiz terminé !</h2>
+                <div class="score" id="finalScore"></div>
+                <div class="score-details" id="scoreDetails"></div>
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="restartQuiz()">🔄 Recommencer</button>
+                    <button class="btn btn-secondary" onclick="reviewMistakes()">📝 Réviser les erreurs</button>
+                    <button class="btn btn-secondary" onclick="exportResults()">📄 Exporter PDF</button>
+                    <button class="btn btn-secondary" onclick="shareQuiz()">📤 Partager</button>
+                </div>
+                <table class="results-table" id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Question</th>
+                            <th>Votre réponse</th>
+                            <th>Correct</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Questions du quiz basées sur le contenu du PDF
+        const questions = [
+            // Fréquence Cardiaque
+            {
+                question: "Quelle est la définition de la fréquence cardiaque ?",
+                options: [
+                    "Nombre de respirations par minute",
+                    "Nombre de battements du cœur par minute", 
+                    "Pression exercée par le sang",
+                    "Volume de sang éjecté"
+                ],
+                correctIndex: 1,
+                explanation: "La fréquence cardiaque correspond au nombre de battements (contractions) du cœur par minute."
+            },
+            {
+                question: "Pourquoi ne faut-il jamais utiliser le pouce pour prendre le pouls ?",
+                options: [
+                    "Le pouce est trop gros",
+                    "Il n'est pas assez sensible",
+                    "On peut percevoir ses propres pulsations",
+                    "Il peut blesser le patient"
+                ],
+                correctIndex: 2,
+                explanation: "Le pouce possède ses propres pulsations artérielles que l'on peut percevoir, ce qui fausserait la mesure."
+            },
+            {
+                question: "Quelle est la fréquence cardiaque normale chez un adulte au repos ?",
+                options: [
+                    "40 à 60 bpm",
+                    "60 à 100 bpm",
+                    "70 à 140 bpm",
+                    "100 à 160 bpm"
+                ],
+                correctIndex: 1,
+                explanation: "Chez l'adulte au repos, la fréquence cardiaque normale se situe entre 60 et 100 battements par minute."
+            },
+            {
+                question: "Où se situe le pouls radial ?",
+                options: [
+                    "Au niveau du cou",
+                    "Derrière le genou",
+                    "Au pli de flexion du poignet",
+                    "Au niveau de l'aine"
+                ],
+                correctIndex: 2,
+                explanation: "Le pouls radial se prend au pli de flexion du poignet, c'est la technique usuelle."
+            },
+            {
+                question: "Comment définit-on une tachycardie chez l'adulte ?",
+                options: [
+                    "FC supérieure à 80 bpm",
+                    "FC supérieure à 100 bpm",
+                    "FC supérieure à 120 bpm",
+                    "FC inférieure à 60 bpm"
+                ],
+                correctIndex: 1,
+                explanation: "La tachycardie se définit par une fréquence cardiaque supérieure à 100 bpm chez l'adulte."
+            },
+            {
+                question: "Quelle est la fréquence cardiaque normale chez un nouveau-né ?",
+                options: [
+                    "60 à 100 bpm",
+                    "70 à 140 bpm",
+                    "100 à 160 bpm",
+                    "120 à 160 bpm"
+                ],
+                correctIndex: 3,
+                explanation: "Chez le nouveau-né, la fréquence cardiaque normale est de 120 à 160 bpm."
+            },
+            {
+                question: "Sur quelle durée doit-on compter le pouls ?",
+                options: [
+                    "15 secondes puis multiplier par 4",
+                    "30 secondes puis multiplier par 2",
+                    "Une minute complète",
+                    "2 minutes"
+                ],
+                correctIndex: 2,
+                explanation: "Il faut toujours compter le pouls sur une minute complète pour avoir une mesure précise."
+            },
+            {
+                question: "Que permet d'évaluer la prise de pouls ?",
+                options: [
+                    "Uniquement la fréquence",
+                    "Fréquence et rythme seulement",
+                    "Fréquence, rythme et amplitude",
+                    "Uniquement le rythme"
+                ],
+                correctIndex: 2,
+                explanation: "La prise de pouls permet d'évaluer la fréquence cardiaque, le rythme (régulier/irrégulier) et l'amplitude des battements."
+            },
+            {
+                question: "Où se situe le pouls carotidien ?",
+                options: [
+                    "Au niveau du poignet",
+                    "En avant du cou",
+                    "Au niveau de la cheville",
+                    "Derrière l'oreille"
+                ],
+                correctIndex: 1,
+                explanation: "Le pouls carotidien se palpe au niveau de la carotide interne, en avant du cou."
+            },
+            {
+                question: "Comment définit-on une bradycardie chez l'adulte ?",
+                options: [
+                    "FC inférieure à 50 bpm",
+                    "FC inférieure à 60 bpm",
+                    "FC inférieure à 70 bpm",
+                    "FC supérieure à 100 bpm"
+                ],
+                correctIndex: 1,
+                explanation: "La bradycardie se définit par une fréquence cardiaque inférieure à 60 bpm chez l'adulte."
+            },
+
+            // Fréquence Respiratoire
+            {
+                question: "Qu'est-ce qu'un cycle respiratoire ?",
+                options: [
+                    "Une inspiration seulement",
+                    "Une expiration seulement",
+                    "Une inspiration + une expiration",
+                    "Deux inspirations"
+                ],
+                correctIndex: 2,
+                explanation: "Un cycle respiratoire correspond à une inspiration suivie d'une expiration."
+            },
+            {
+                question: "Quelle est la fréquence respiratoire normale chez l'adulte ?",
+                options: [
+                    "8 à 15 cycles/min",
+                    "12 à 20 cycles/min",
+                    "20 à 30 cycles/min",
+                    "30 à 40 cycles/min"
+                ],
+                correctIndex: 1,
+                explanation: "La fréquence respiratoire normale chez l'adulte (14 ans et plus) est de 12 à 20 cycles par minute."
+            },
+            {
+                question: "Comment surveiller la fréquence respiratoire ?",
+                options: [
+                    "En demandant au patient de compter",
+                    "Par observation visuelle directe du thorax",
+                    "En posant la main sur le thorax",
+                    "Avec un stéthoscope"
+                ],
+                correctIndex: 1,
+                explanation: "La surveillance se fait par observation visuelle directe du thorax, sans prévenir le patient."
+            },
+            {
+                question: "Pourquoi ne faut-il pas prévenir le patient lors de la surveillance respiratoire ?",
+                options: [
+                    "Pour ne pas le déranger",
+                    "Pour éviter qu'il modifie sa respiration",
+                    "Pour gagner du temps",
+                    "Pour éviter qu'il ait peur"
+                ],
+                correctIndex: 1,
+                explanation: "Il ne faut pas prévenir le patient car cela risquerait de modifier sa respiration naturelle."
+            },
+            {
+                question: "Sur quelle durée compte-t-on une respiration irrégulière ?",
+                options: [
+                    "15 secondes",
+                    "30 secondes",
+                    "1 minute complète",
+                    "2 minutes"
+                ],
+                correctIndex: 2,
+                explanation: "Pour une respiration irrégulière, il faut compter sur 1 minute complète."
+            },
+            {
+                question: "Comment définit-on la tachypnée ?",
+                options: [
+                    "Fréquence respiratoire inférieure à 12/min",
+                    "Fréquence respiratoire supérieure à 20/min",
+                    "Absence de ventilation",
+                    "Respiration irrégulière"
+                ],
+                correctIndex: 1,
+                explanation: "La tachypnée se définit par une fréquence respiratoire supérieure à 20 cycles par minute."
+            },
+            {
+                question: "Quelle est la fréquence respiratoire normale chez un nouveau-né ?",
+                options: [
+                    "12 à 20 cycles/min",
+                    "20 à 30 cycles/min",
+                    "30 à 60 cycles/min",
+                    "40 à 60 cycles/min"
+                ],
+                correctIndex: 3,
+                explanation: "Chez le nouveau-né, la fréquence respiratoire normale est de 40 à 60 cycles par minute."
+            },
+            {
+                question: "Qu'est-ce que l'apnée ?",
+                options: [
+                    "Respiration rapide",
+                    "Respiration lente", 
+                    "Absence de ventilation",
+                    "Respiration irrégulière"
+                ],
+                correctIndex: 2,
+                explanation: "L'apnée correspond à l'absence totale de ventilation."
+            },
+            {
+                question: "Comment définit-on l'eupnée ?",
+                options: [
+                    "Respiration difficile",
+                    "Respiration normale",
+                    "Respiration rapide",
+                    "Absence de respiration"
+                ],
+                correctIndex: 1,
+                explanation: "L'eupnée désigne une respiration normale."
+            },
+            {
+                question: "Parmi ces signes, lequel est un signe d'alerte respiratoire ?",
+                options: [
+                    "Respiration silencieuse",
+                    "Cyanose",
+                    "Respiration abdominale",
+                    "Respiration nasale"
+                ],
+                correctIndex: 1,
+                explanation: "La cyanose (coloration bleutée) est un signe d'alerte majeur indiquant une mauvaise oxygénation."
+            },
+
+            // Glycémie Capillaire  
+            {
+                question: "Quel est l'objectif principal de la glycémie capillaire ?",
+                options: [
+                    "Surveiller la pression artérielle",
+                    "Surveiller le taux de sucre dans le sang",
+                    "Surveiller l'oxygénation",
+                    "Surveiller la température"
+                ],
+                correctIndex: 1,
+                explanation: "L'objectif de la glycémie capillaire est de surveiller le taux de sucre dans le sang de façon instantanée."
+            },
+            {
+                question: "Quelles sont les valeurs normales de glycémie à jeun ?",
+                options: [
+                    "0,50 à 0,90 g/L",
+                    "0,70 à 1,10 g/L",
+                    "1,10 à 1,40 g/L", 
+                    "1,40 à 1,80 g/L"
+                ],
+                correctIndex: 1,
+                explanation: "Les valeurs normales de glycémie à jeun sont comprises entre 0,70 et 1,10 g/L."
+            },
+            {
+                question: "À partir de quelle valeur parle-t-on d'hypoglycémie ?",
+                options: [
+                    "Moins de 0,50 g/L",
+                    "Moins de 0,60 g/L",
+                    "Moins de 0,70 g/L",
+                    "Moins de 0,80 g/L"
+                ],
+                correctIndex: 1,
+                explanation: "L'hypoglycémie est définie par une glycémie inférieure à 0,60 g/L."
+            },
+            {
+                question: "Quel est le seuil d'urgence pour l'hyperglycémie ?",
+                options: [
+                    "Plus de 1,80 g/L",
+                    "Plus de 2,50 g/L",
+                    "Plus de 3,00 g/L",
+                    "Plus de 3,50 g/L"
+                ],
+                correctIndex: 2,
+                explanation: "Le seuil d'urgence pour l'hyperglycémie est fixé à plus de 3,00 g/L."
+            },
+            {
+                question: "Parmi ces symptômes, lequel caractérise l'hypoglycémie légère ?",
+                options: [
+                    "Vision floue",
+                    "Tremblements",
+                    "Confusion",
+                    "Coma"
+                ],
+                correctIndex: 1,
+                explanation: "Les tremblements font partie des symptômes de l'hypoglycémie légère, avec la transpiration et les palpitations."
+            },
+            {
+                question: "Quel symptôme est caractéristique de l'hyperglycémie ?",
+                options: [
+                    "Tremblements",
+                    "Polyurie (urines abondantes)",
+                    "Palpitations",
+                    "Évanouissement"
+                ],
+                correctIndex: 1,
+                explanation: "La polyurie (urines abondantes) est un symptôme caractéristique de l'hyperglycémie, avec la polydipsie et la polyphagie."
+            },
+            {
+                question: "Quelle est la conversion de 1 g/L en mmol/L ?",
+                options: [
+                    "1 g/L = 5,55 mmol/L",
+                    "1 g/L = 3,33 mmol/L", 
+                    "1 g/L = 7,77 mmol/L",
+                    "1 g/L = 10 mmol/L"
+                ],
+                correctIndex: 0,
+                explanation: "La conversion est : 1 g/L = 5,55 mmol/L."
+            },
+            {
+                question: "Parmi ces facteurs, lequel peut influencer la mesure de glycémie ?",
+                options: [
+                    "La couleur des cheveux",
+                    "La propreté des mains",
+                    "L'âge du patient",
+                    "Le sexe du patient"
+                ],
+                correctIndex: 1,
+                explanation: "La propreté des mains peut influencer la mesure, ainsi que la qualité de la goutte de sang et la température."
+            },
+            {
+                question: "Que signifie 'post-prandiale' ?",
+                options: [
+                    "Avant le repas",
+                    "Après le repas",
+                    "Pendant le repas",
+                    "À jeun"
+                ],
+                correctIndex: 1,
+                explanation: "Post-prandiale signifie après le repas. La glycémie post-prandiale se mesure 2 heures après le repas."
+            },
+            {
+                question: "Quel est le principal avantage de la glycémie capillaire ?",
+                options: [
+                    "Elle est plus précise",
+                    "Elle donne un résultat instantané",
+                    "Elle est moins douloureuse",
+                    "Elle coûte moins cher"
+                ],
+                correctIndex: 1,
+                explanation: "L'avantage principal de la glycémie capillaire est la lecture instantanée du résultat."
+            },
+
+            // Oxymétrie
+            {
+                question: "Que mesure l'oxymétrie de pouls ?",
+                options: [
+                    "La pression artérielle",
+                    "La saturation en O2 de l'hémoglobine",
+                    "La fréquence cardiaque uniquement",
+                    "La température corporelle"
+                ],
+                correctIndex: 1,
+                explanation: "L'oxymétrie de pouls mesure la saturation en oxygène de l'hémoglobine dans les capillaires (SpO2)."
+            },
+            {
+                question: "Quelles sont les valeurs normales de SpO2 ?",
+                options: [
+                    "90 à 95%",
+                    "95 à 100%",
+                    "85 à 95%",
+                    "100%"
+                ],
+                correctIndex: 1,
+                explanation: "Les valeurs normales de SpO2 se situent entre 95 et 100%."
+            },
+            {
+                question: "À partir de quelle valeur la SpO2 est-elle considérée comme critique ?",
+                options: [
+                    "Moins de 90%",
+                    "Moins de 95%",
+                    "Moins de 98%",
+                    "Moins de 85%"
+                ],
+                correctIndex: 1,
+                explanation: "Une SpO2 inférieure à 95% est considérée comme critique."
+            },
+            {
+                question: "Sur quel principe fonctionne l'oxymètre de pouls ?",
+                options: [
+                    "Mesure de la température",
+                    "Émission de lumière rouge et infrarouge",
+                    "Mesure de la pression",
+                    "Analyse chimique du sang"
+                ],
+                correctIndex: 1,
+                explanation: "L'oxymètre fonctionne par émission de deux lumières (rouge et infrarouge) et mesure leur absorption par le flux artériel."
+            },
+            {
+                question: "Qu'est-ce que la cyanose ?",
+                options: [
+                    "Une respiration difficile",
+                    "Une coloration bleutée de la peau",
+                    "Une augmentation de température",
+                    "Une douleur thoracique"
+                ],
+                correctIndex: 1,
+                explanation: "La cyanose est une coloration bleutée anormale de la peau et des muqueuses due à une oxygénation insuffisante."
+            },
+            {
+                question: "Parmi ces facteurs, lequel peut affecter les performances de l'oxymètre ?",
+                options: [
+                    "La couleur des yeux",
+                    "Le vernis à ongles coloré",
+                    "La couleur des cheveux",
+                    "L'âge du patient"
+                ],
+                correctIndex: 1,
+                explanation: "Le vernis à ongles coloré peut affecter la mesure en interférant avec la transmission de la lumière."
+            },
+            {
+                question: "Quel signe clinique n'est PAS associé à l'hypoxie ?",
+                options: [
+                    "Cyanose",
+                    "Tachycardie",
+                    "Bradycardie",
+                    "Hyperventilation"
+                ],
+                correctIndex: 2,
+                explanation: "La bradycardie n'est pas un signe d'hypoxie. L'hypoxie provoque plutôt une tachycardie compensatrice."
+            },
+            {
+                question: "Dans quel état peut-on observer une baisse de performance de l'oxymètre ?",
+                options: [
+                    "Fièvre",
+                    "État de choc",
+                    "Hypertension",
+                    "Diabète"
+                ],
+                correctIndex: 1,
+                explanation: "L'état de choc, avec sa baisse du débit sanguin, peut affecter les performances de l'oxymètre."
+            },
+            {
+                question: "Que doit-on vérifier régulièrement lors de la surveillance par oxymétrie ?",
+                options: [
+                    "La température du capteur",
+                    "La qualité du signal",
+                    "La couleur du capteur",
+                    "Le poids du patient"
+                ],
+                correctIndex: 1,
+                explanation: "Il faut vérifier la qualité du signal, la position du capteur et surveiller les alarmes."
+            },
+            {
+                question: "L'oxymétrie permet une surveillance :",
+                options: [
+                    "Ponctuelle uniquement",
+                    "Continue",
+                    "Hebdomadaire",
+                    "Mensuelle"
+                ],
+                correctIndex: 1,
+                explanation: "L'oxymétrie permet une surveillance continue de l'oxygénation du patient."
+            },
+
+            // Pression Artérielle
+            {
+                question: "Que représente la pression artérielle systolique (PAS) ?",
+                options: [
+                    "Pression lors du relâchement ventriculaire",
+                    "Pression lors de la contraction cardiaque",
+                    "Pression moyenne",
+                    "Pression veineuse"
+                ],
+                correctIndex: 1,
+                explanation: "La PAS correspond à la pression lors de la contraction cardiaque (maxima)."
+            },
+            {
+                question: "Quelles sont les valeurs normales de pression artérielle chez l'adulte ?",
+                options: [
+                    "80/55 à 115/80 mmHg",
+                    "90/60 à 140/90 mmHg",
+                    "100/70 à 160/100 mmHg",
+                    "120/80 mmHg exactement"
+                ],
+                correctIndex: 1,
+                explanation: "Chez l'adulte, les valeurs normales sont de 90/60 à 140/90 mmHg."
+            },
+            {
+                question: "À partir de quelles valeurs parle-t-on d'hypertension ?",
+                options: [
+                    "Plus de 120/80 mmHg",
+                    "Plus de 130/85 mmHg",
+                    "Plus de 140/90 mmHg",
+                    "Plus de 160/100 mmHg"
+                ],
+                correctIndex: 2,
+                explanation: "L'hypertension est définie par des valeurs supérieures à 140/90 mmHg."
+            },
+            {
+                question: "Quelle méthode de mesure nécessite un stéthoscope ?",
+                options: [
+                    "Oscillométrie",
+                    "Méthode auscultatoire",
+                    "Méthode palpatoire",
+                    "Méthode automatisée"
+                ],
+                correctIndex: 1,
+                explanation: "La méthode auscultatoire nécessite un stéthoscope pour entendre les bruits de Korotkoff."
+            },
+            {
+                question: "Quel est l'avantage de la méthode palpatoire ?",
+                options: [
+                    "Elle est plus précise",
+                    "Elle fonctionne en ambiance bruyante",
+                    "Elle mesure les deux pressions",
+                    "Elle est automatique"
+                ],
+                correctIndex: 1,
+                explanation: "La méthode palpatoire peut être utilisée en ambiance bruyante mais ne mesure que la PAS."
+            },
+            {
+                question: "Que signifie PNI ?",
+                options: [
+                    "Pression Non Invasive",
+                    "Pression Normale Instantanée",
+                    "Pression Naturelle Interne",
+                    "Pression Numérique Intégrée"
+                ],
+                correctIndex: 0,
+                explanation: "PNI signifie Pression Non Invasive, méthode de mesure automatisée."
+            },
+            {
+                question: "Quelle formule pratique peut estimer la PAS acceptable ?",
+                options: [
+                    "PAS = 80 + âge",
+                    "PAS = 100 + âge (par dizaine)",
+                    "PAS = 120 + âge/2",
+                    "PAS = âge × 2"
+                ],
+                correctIndex: 1,
+                explanation: "La formule pratique est PAS acceptable = 100 + âge (par dizaine). Ex: à 60 ans = 160 mmHg."
+            },
+            {
+                question: "Parmi ces situations, laquelle peut perturber la mesure de PA ?",
+                options: [
+                    "Patient assis",
+                    "Bras au niveau du cœur",
+                    "Mouvements du patient",
+                    "Silence ambiant"
+                ],
+                correctIndex: 2,
+                explanation: "Les mouvements du patient (convulsions, tremblements) peuvent perturber la mesure."
+            },
+            {
+                question: "Que représente la pression artérielle diastolique (PAD) ?",
+                options: [
+                    "Pression lors de la contraction",
+                    "Pression lors du relâchement ventriculaire",
+                    "Pression maximale",
+                    "Pression veineuse"
+                ],
+                correctIndex: 1,
+                explanation: "La PAD correspond à la pression lors du relâchement ventriculaire (minima)."
+            },
+            {
+                question: "À quoi faut-il toujours faire attention lors de l'interprétation de la PA ?",
+                options: [
+                    "L'heure de la mesure",
+                    "Les valeurs habituelles du patient",
+                    "La position du soleil",
+                    "La température ambiante"
+                ],
+                correctIndex: 1,
+                explanation: "Il faut toujours mettre en relation avec les valeurs habituelles du patient et ses antécédents."
+            },
+
+            // Température Centrale
+            {
+                question: "Que reflète la température centrale ?",
+                options: [
+                    "La température de la peau",
+                    "La température hypothalamique",
+                    "La température ambiante",
+                    "La température des extrémités"
+                ],
+                correctIndex: 1,
+                explanation: "La température centrale reflète la température hypothalamique, centre régulateur de l'homéothermie."
+            },
+            {
+                question: "Quelles sont les valeurs normales de température corporelle ?",
+                options: [
+                    "36°C à 37°C",
+                    "37°C à 37,5°C",
+                    "37,5°C à 38°C",
+                    "38°C à 38,5°C"
+                ],
+                correctIndex: 1,
+                explanation: "Les valeurs normales de température corporelle sont de 37°C à 37,5°C."
+            },
+            {
+                question: "À partir de quelle température parle-t-on d'hyperthermie ?",
+                options: [
+                    "Plus de 37,5°C",
+                    "Plus de 38°C",
+                    "Plus de 38,5°C",
+                    "Plus de 39°C"
+                ],
+                correctIndex: 1,
+                explanation: "L'hyperthermie est définie par une température supérieure à 38°C."
+            },
+            {
+                question: "Quelle méthode est considérée comme la référence ?",
+                options: [
+                    "Température axillaire",
+                    "Température sublinguale",
+                    "Température rectale électronique",
+                    "Température tympanique"
+                ],
+                correctIndex: 2,
+                explanation: "La méthode de référence est la température rectale électronique."
+            },
+            {
+                question: "Quelle correction doit-on appliquer pour une température inguinale ?",
+                options: [
+                    "Aucune correction",
+                    "+0,5°C",
+                    "+1°C",
+                    "-0,5°C"
+                ],
+                correctIndex: 1,
+                explanation: "Pour la température inguinale, il faut appliquer une correction de +0,5°C."
+            },
+            {
+                question: "Combien de temps faut-il laisser un thermomètre médical en position axillaire ?",
+                options: [
+                    "1 minute",
+                    "3 minutes",
+                    "5 minutes",
+                    "10 minutes"
+                ],
+                correctIndex: 2,
+                explanation: "En position axillaire, il faut laisser le thermomètre médical 5 minutes."
+            },
+            {
+                question: "À partir de quelle température parle-t-on d'hypothermie ?",
+                options: [
+                    "Moins de 36°C",
+                    "Moins de 35,5°C",
+                    "Moins de 35°C",
+                    "Moins de 34°C"
+                ],
+                correctIndex: 1,
+                explanation: "L'hypothermie est définie par une température inférieure à 35,5°C."
+            },
+            {
+                question: "Quel facteur peut fausser une mesure de température infrarouge ?",
+                options: [
+                    "L'âge du patient",
+                    "Appareil exposé au froid",
+                    "La couleur des cheveux",
+                    "Le sexe du patient"
+                ],
+                correctIndex: 1,
+                explanation: "Un appareil infrarouge exposé au froid peut donner une mesure faussée."
+            },
+            {
+                question: "Combien de temps faut-il laisser un thermomètre médical en position rectale ?",
+                options: [
+                    "1 minute",
+                    "3 minutes",
+                    "5 minutes",
+                    "10 minutes"
+                ],
+                correctIndex: 1,
+                explanation: "En position rectale, il faut laisser le thermomètre médical 3 minutes."
+            },
+            {
+                question: "Quel avantage présente la mesure tympanique ?",
+                options: [
+                    "Elle est plus précise que toutes les autres",
+                    "Elle reflète mieux la température centrale",
+                    "Elle est moins chère",
+                    "Elle ne nécessite pas d'appareil"
+                ],
+                correctIndex: 1,
+                explanation: "La méthode tympanique reflète mieux la température centrale que les autres méthodes externes."
+            },
+
+            // Questions de synthèse et applications cliniques
+            {
+                question: "Un patient présente : FC=45 bpm, PA=90/50, SpO2=96%. Quel paramètre nécessite une surveillance particulière ?",
+                options: [
+                    "La fréquence cardiaque",
+                    "La pression artérielle",
+                    "La saturation",
+                    "Tous sont normaux"
+                ],
+                correctIndex: 0,
+                explanation: "FC=45 bpm indique une bradycardie (< 60 bpm) qui nécessite une surveillance particulière."
+            },
+            {
+                question: "Quels paramètres vitaux doit-on surveiller en priorité chez un patient diabétique ?",
+                options: [
+                    "FC et PA uniquement",
+                    "Glycémie et température",
+                    "Tous les paramètres",
+                    "SpO2 uniquement"
+                ],
+                correctIndex: 2,
+                explanation: "Chez un patient diabétique, tous les paramètres vitaux doivent être surveillés, avec une attention particulière à la glycémie."
+            },
+            {
+                question: "Un patient a une SpO2 à 92%. Que faut-il surveiller en complément ?",
+                options: [
+                    "La température",
+                    "La fréquence respiratoire",
+                    "La glycémie",
+                    "Rien de particulier"
+                ],
+                correctIndex: 1,
+                explanation: "Une SpO2 à 92% est critique (< 95%), il faut surveiller la fréquence respiratoire et les signes de détresse."
+            },
+            {
+                question: "Dans quelle situation les paramètres vitaux peuvent-ils être tous perturbés ?",
+                options: [
+                    "Sommeil normal",
+                    "État de choc",
+                    "Après un repas",
+                    "Position debout"
+                ],
+                correctIndex: 1,
+                explanation: "L'état de choc peut perturber tous les paramètres : tachycardie, hypotension, tachypnée, etc."
+            },
+            {
+                question: "Quelle est la priorité lors de la prise des paramètres vitaux ?",
+                options: [
+                    "La rapidité de mesure",
+                    "La précision et la sécurité",
+                    "Le confort du patient uniquement",
+                    "L'économie de matériel"
+                ],
+                correctIndex: 1,
+                explanation: "La priorité est toujours la précision de la mesure et la sécurité du patient."
+            },
+            {
+                question: "Combien de paramètres vitaux principaux avons-nous étudiés ?",
+                options: [
+                    "4 paramètres",
+                    "5 paramètres", 
+                    "6 paramètres",
+                    "7 paramètres"
+                ],
+                correctIndex: 2,
+                explanation: "Nous avons étudié 6 paramètres vitaux principaux : FC, FR, glycémie, SpO2, PA et température."
+            },
+            {
+                question: "Quel paramètre nécessite obligatoirement une goutte de sang ?",
+                options: [
+                    "Fréquence cardiaque",
+                    "Pression artérielle",
+                    "Glycémie capillaire",
+                    "Oxymétrie"
+                ],
+                correctIndex: 2,
+                explanation: "La glycémie capillaire nécessite obligatoirement une goutte de sang pour fonctionner."
+            },
+            {
+                question: "Quelle surveillance peut se faire de manière totalement non invasive ?",
+                options: [
+                    "Glycémie",
+                    "Pression artérielle",
+                    "Fréquence respiratoire par observation",
+                    "Température rectale"
+                ],
+                correctIndex: 2,
+                explanation: "La fréquence respiratoire par observation visuelle est totalement non invasive."
+            },
+            {
+                question: "Dans quel ordre logique doit-on généralement prendre les paramètres vitaux ?",
+                options: [
+                    "Peu importe l'ordre",
+                    "Commencer par les plus invasifs",
+                    "Commencer par les moins invasifs",
+                    "Toujours la même séquence"
+                ],
+                correctIndex: 2,
+                explanation: "Il est logique de commencer par les paramètres les moins invasifs pour ne pas stresser le patient."
+            },
+            {
+                question: "Quel paramètre peut être influencé par le stress de la mesure des autres ?",
+                options: [
+                    "La température",
+                    "La glycémie",
+                    "La fréquence cardiaque",
+                    "L'oxymétrie"
+                ],
+                correctIndex: 2,
+                explanation: "La fréquence cardiaque peut être influencée par le stress lié à la prise des autres paramètres."
+            }
+        ];
+
+        // Variables du quiz
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answers = [];
+        let shuffledQuestions = [];
+        let selectedAnswer = null;
+        let timer;
+        let timeLeft = 30;
+        let timerEnabled = false;
+
+        // Initialisation
+        function initializeQuiz() {
+            shuffledQuestions = [...questions].sort(() => Math.random() - 0.5);
+            currentQuestionIndex = 0;
+            score = 0;
+            answers = [];
+            selectedAnswer = null;
+            loadProgress();
+            showQuestion();
+        }
+
+        // Affichage des questions
+        function showQuestion() {
+            if (currentQuestionIndex >= shuffledQuestions.length) {
+                showResults();
+                return;
+            }
+
+            const question = shuffledQuestions[currentQuestionIndex];
+            document.getElementById('question').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.innerHTML = `
+                    <input type="radio" name="answer" value="${index}" id="option${index}">
+                    <label for="option${index}">${String.fromCharCode(65 + index)}. ${option}</label>
+                `;
+                optionElement.addEventListener('click', () => selectAnswer(index));
+                optionsContainer.appendChild(optionElement);
+            });
+
+            updateProgress();
+            resetFeedback();
+            updateControls();
+            
+            if (timerEnabled) {
+                startTimer();
+            }
+
+            // Navigation
+            document.getElementById('prevBtn').style.display = currentQuestionIndex > 0 ? 'inline-block' : 'none';
+        }
+
+        // Sélection de réponse
+        function selectAnswer(index) {
+            selectedAnswer = index;
+            document.querySelectorAll('.option').forEach((opt, i) => {
+                opt.classList.toggle('selected', i === index);
+                opt.querySelector('input').checked = i === index;
+            });
+            document.getElementById('validateBtn').disabled = false;
+        }
+
+        // Validation de réponse
+        function validateAnswer() {
+            if (selectedAnswer === null) return;
+
+            clearInterval(timer);
+            const question = shuffledQuestions[currentQuestionIndex];
+            const isCorrect = selectedAnswer === question.correctIndex;
+            
+            // Enregistrer la réponse
+            answers[currentQuestionIndex] = {
+                questionIndex: currentQuestionIndex,
+                selectedAnswer: selectedAnswer,
+                correct: isCorrect,
+                question: question.question,
+                options: question.options,
+                correctAnswer: question.correctIndex,
+                explanation: question.explanation
+            };
+
+            if (isCorrect) {
+                score++;
+            }
+
+            // Colorier les options
+            document.querySelectorAll('.option').forEach((opt, index) => {
+                if (index === question.correctIndex) {
+                    opt.classList.add('correct');
+                } else if (index === selectedAnswer) {
+                    opt.classList.add('incorrect');
+                }
+            });
+
+            // Afficher le feedback
+            const feedback = document.getElementById('feedback');
+            feedback.style.display = 'block';
+            
+            if (isCorrect) {
+                feedback.className = 'feedback success';
+                feedback.innerHTML = `✅ <strong>Bonne réponse !</strong><br>${question.explanation}`;
+                setTimeout(nextQuestion, 2000);
+            } else {
+                feedback.className = 'feedback error';
+                feedback.innerHTML = `❌ <strong>Réponse incorrecte.</strong><br>
+                    Bonne réponse : ${String.fromCharCode(65 + question.correctIndex)}. ${question.options[question.correctIndex]}<br>
+                    ${question.explanation}`;
+                document.getElementById('nextBtn').style.display = 'inline-block';
+            }
+
+            document.getElementById('validateBtn').style.display = 'none';
+            saveProgress();
+        }
+
+        // Question suivante
+        function nextQuestion() {
+            currentQuestionIndex++;
+            selectedAnswer = null;
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('validateBtn').style.display = 'inline-block';
+            showQuestion();
+        }
+
+        // Question précédente  
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                selectedAnswer = answers[currentQuestionIndex] ? answers[currentQuestionIndex].selectedAnswer : null;
+                showQuestion();
+                
+                // Si déjà répondu, afficher la réponse
+                if (answers[currentQuestionIndex]) {
+                    const answer = answers[currentQuestionIndex];
+                    selectAnswer(answer.selectedAnswer);
+                    validateAnswer();
+                }
+            }
+        }
+
+        // Mise à jour des contrôles
+        function updateControls() {
+            document.getElementById('validateBtn').disabled = selectedAnswer === null;
+        }
+
+        // Mise à jour de la progression
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / shuffledQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = 
+                `Question ${currentQuestionIndex + 1} / ${shuffledQuestions.length} (${Math.round(progress)}%)`;
+        }
+
+        // Timer
+        function startTimer() {
+            timeLeft = 30;
+            const timerElement = document.getElementById('timer');
+            const timeLeftElement = document.getElementById('timeLeft');
+            timerElement.style.display = 'block';
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                timeLeftElement.textContent = timeLeft;
+                
+                if (timeLeft <= 10) {
+                    timerElement.classList.add('warning');
+                } else {
+                    timerElement.classList.remove('warning');
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    timerElement.style.display = 'none';
+                    // Auto-valider ou passer à la suivante
+                    if (selectedAnswer !== null) {
+                        validateAnswer();
+                    } else {
+                        nextQuestion();
+                    }
+                }
+            }, 1000);
+        }
+
+        // Reset feedback
+        function resetFeedback() {
+            document.getElementById('feedback').style.display = 'none';
+        }
+
+        // Affichage des résultats
+        function showResults() {
+            document.getElementById('questionContainer').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            
+            const percentage = Math.round((score / shuffledQuestions.length) * 100);
+            document.getElementById('finalScore').textContent = `${score}/${shuffledQuestions.length}`;
+            document.getElementById('scoreDetails').innerHTML = `
+                <strong>${percentage}%</strong> de réussite<br>
+                ✅ Correctes: ${score} | ❌ Incorrectes: ${shuffledQuestions.length - score}
+            `;
+
+            // Tableau des résultats
+            const tbody = document.getElementById('resultsBody');
+            tbody.innerHTML = '';
+            
+            answers.forEach((answer, index) => {
+                if (answer) {
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${answer.question.substring(0, 50)}...</td>
+                        <td>${String.fromCharCode(65 + answer.selectedAnswer)}. ${answer.options[answer.selectedAnswer].substring(0, 30)}...</td>
+                        <td class="${answer.correct ? 'correct' : 'incorrect'}">
+                            ${answer.correct ? '✅' : '❌'} ${String.fromCharCode(65 + answer.correctAnswer)}
+                        </td>
+                        <td class="${answer.correct ? 'correct' : 'incorrect'}">
+                            ${answer.correct ? 'Correct' : 'Incorrect'}
+                        </td>
+                    `;
+                }
+            });
+            
+            clearProgress();
+        }
+
+        // Recommencer le quiz
+        function restartQuiz() {
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('questionContainer').style.display = 'block';
+            initializeQuiz();
+        }
+
+        // Réviser les erreurs
+        function reviewMistakes() {
+            const mistakes = answers.filter(answer => answer && !answer.correct);
+            if (mistakes.length === 0) {
+                alert('Félicitations ! Vous n\'avez fait aucune erreur.');
+                return;
+            }
+            
+            shuffledQuestions = mistakes.map(mistake => {
+                const originalQuestion = questions.find(q => q.question === mistake.question);
+                return originalQuestion;
+            }).sort(() => Math.random() - 0.5);
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            answers = [];
+            selectedAnswer = null;
+            
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('questionContainer').style.display = 'block';
+            showQuestion();
+        }
+
+        // Exporter en PDF
+        function exportResults() {
+            // Version simplifiée sans jsPDF externe
+            const content = `
+RÉSULTATS DU QUIZ - PARAMÈTRES VITAUX ARM
+
+Score: ${score}/${shuffledQuestions.length} (${Math.round((score / shuffledQuestions.length) * 100)}%)
+
+Détail des réponses:
+${answers.map((answer, index) => {
+    if (answer) {
+        return `
+${index + 1}. ${answer.question}
+Votre réponse: ${String.fromCharCode(65 + answer.selectedAnswer)}. ${answer.options[answer.selectedAnswer]}
+${answer.correct ? '✅ Correct' : `❌ Incorrect - Bonne réponse: ${String.fromCharCode(65 + answer.correctAnswer)}. ${answer.options[answer.correctAnswer]}`}
+Explication: ${answer.explanation}
+`;
+    }
+    return '';
+}).join('\n')}
+            `;
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'resultats_quiz_parametres_vitaux.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Partager le quiz
+        function shareQuiz() {
+            const htmlContent = document.documentElement.outerHTML;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(htmlContent).then(() => {
+                    alert('Code HTML copié dans le presse-papiers !');
+                });
+            } else {
+                // Fallback
+                const textarea = document.createElement('textarea');
+                textarea.value = htmlContent;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('Code HTML copié !');
+            }
+        }
+
+        // Sauvegarde locale
+        function saveProgress() {
+            if (typeof(Storage) !== "undefined") {
+                const data = {
+                    currentQuestionIndex,
+                    score,
+                    answers,
+                    shuffledQuestions
+                };
+                localStorage.setItem('quizProgress', JSON.stringify(data));
+            }
+        }
+
+        function loadProgress() {
+            if (typeof(Storage) !== "undefined") {
+                const saved = localStorage.getItem('quizProgress');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    // Optionnel: charger les données sauvegardées
+                    // currentQuestionIndex = data.currentQuestionIndex || 0;
+                    // score = data.score || 0;
+                    // answers = data.answers || [];
+                }
+            }
+        }
+
+        function clearProgress() {
+            if (typeof(Storage) !== "undefined") {
+                localStorage.removeItem('quizProgress');
+            }
+        }
+
+        // Initialisation au chargement de la page
+        document.addEventListener('DOMContentLoaded', initializeQuiz);
+
+        // Gestion clavier
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '1' && e.key <= '4') {
+                const index = parseInt(e.key) - 1;
+                if (index < document.querySelectorAll('.option').length) {
+                    selectAnswer(index);
+                }
+            } else if (e.key === 'Enter') {
+                if (!document.getElementById('validateBtn').disabled) {
+                    validateAnswer();
+                } else if (document.getElementById('nextBtn').style.display !== 'none') {
+                    nextQuestion();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
